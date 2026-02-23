@@ -41,8 +41,7 @@ int Datastructures::place_count()
 
 void Datastructures::clear_all()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    places_.clear();
 }
 
 std::vector<PlaceID> Datastructures::all_places()
