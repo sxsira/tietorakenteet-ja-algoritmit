@@ -109,28 +109,39 @@ public:
     Datastructures();
     ~Datastructures();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(1).
+    // Short rationale for estimate: unordered_map member function size() is uded to determine number of places.
+    // size() is always constant time according to cppreference.com
+    //https://en.cppreference.com/w/cpp/container/unordered_map/size.html
     int place_count();
 
     // Estimate of performance:
     // Short rationale for estimate:
     void clear_all();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(n), where n is the size of container.
+    // Short rationale for estimate: for each pair in places key is added to
+    // vector using push_back(). Inserting to the end of vector is always constant if vector size
+    // is not increased.
+    // Vector size is set to places size before to avoid memory reallocation.
     std::vector<PlaceID> all_places();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: inserting one element to unordered_map is
+    // on average O(1) according to cppreference.com
+    // https://en.cppreference.com/w/cpp/container/unordered_map/insert.html
     bool add_place(PlaceID id, Name const& name, PlaceType type, Coord xy);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from places using find(id). This is constant on average and
+    // linear on the size of container in worst case.
+    // https://en.cppreference.com/w/cpp/container/unordered_map/find.html
     std::pair<Name, PlaceType> get_place_name_type(PlaceID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from places using find(id). This is constant on average and
+    // linear on the size of container in worst case.
+    // https://en.cppreference.com/w/cpp/container/unordered_map/find.html
     Coord get_place_coord(PlaceID id);
 
     // We recommend you implement the operations below only after implementing the ones above
@@ -170,7 +181,7 @@ public:
     std::vector<Coord> get_area_coords(AreaID id);
 
     // Estimate of performance:
-    // Short rationale for estimate:
+    // Short rationale for estimate
     std::vector<AreaID> all_areas();
 
     // Estimate of performance:
@@ -249,6 +260,18 @@ public:
 
 private:
     // Add stuff needed for your class implementation here
+
+    //Place variables
+    struct Place
+    {
+        PlaceID id;
+        Name name;
+        PlaceType type;
+        Coord coord;
+    };
+
+    //unordered_map to store keys PlaceID values Place struct
+    std::unordered_map<PlaceID, Place> places_;
 };
 
 #endif // DATASTRUCTURES_HH

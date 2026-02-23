@@ -5,7 +5,7 @@
 #include <random>
 
 #include <cmath>
-// TESTING
+
 std::minstd_rand rand_engine; // Reasonably quick pseudo-random generator
 
 template <typename Type>
@@ -36,8 +36,7 @@ Datastructures::~Datastructures()
 
 int Datastructures::place_count()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    return places_.size();
 }
 
 void Datastructures::clear_all()
@@ -48,26 +47,40 @@ void Datastructures::clear_all()
 
 std::vector<PlaceID> Datastructures::all_places()
 {
+    std::vector<PlaceID> placesVector;
+    placesVector.reserve(places_.size());
+    for (const auto &pair : places_){
+        placesVector.push_back(pair.first);
+    }
+    return placesVector;
+
     // Replace the line below with your implementation
-    throw NotImplemented();
+    //throw NotImplemented();
 }
 
-bool Datastructures::add_place(PlaceID /*id*/, const Name& /*name*/, PlaceType /*type*/, Coord /*xy*/)
+bool Datastructures::add_place(PlaceID id, const Name& name, PlaceType type, Coord xy)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    return places_.insert({id, {id, name, type, xy}}).second;
 }
 
-std::pair<Name, PlaceType> Datastructures::get_place_name_type(PlaceID /*id*/)
+std::pair<Name, PlaceType> Datastructures::get_place_name_type(PlaceID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    const auto it = places_.find(id);
+    if (it == places_.end()) {
+        return {NO_NAME, PlaceType::NO_TYPE};
+    }
+
+    return {it->second.name, it->second.type};
 }
 
-Coord Datastructures::get_place_coord(PlaceID /*id*/)
+Coord Datastructures::get_place_coord(PlaceID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    const auto it = places_.find(id);
+    if (it == places_.end()) {
+        return NO_COORD;
+    }
+    return it->second.coord;
+
 }
 
 std::vector<PlaceID> Datastructures::places_alphabetically()
