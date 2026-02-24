@@ -261,17 +261,16 @@ public:
 private:
     // Add stuff needed for your class implementation here
 
-    //Place variables
-    struct Place
+    //PlaceInfo variables
+    struct PlaceInfo
     {
-        PlaceID id;
         Name name;
         PlaceType type;
         Coord coord;
     };
 
-    //unordered_map to store keys PlaceID values Place struct
-    std::unordered_map<PlaceID, Place> places_;
+    //unordered_map to store keys PlaceID values PlaceInfo struct
+    std::unordered_map<PlaceID, PlaceInfo> places_;
 };
 
 #endif // DATASTRUCTURES_HH

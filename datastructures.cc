@@ -46,12 +46,12 @@ void Datastructures::clear_all()
 
 std::vector<PlaceID> Datastructures::all_places()
 {
-    std::vector<PlaceID> placesVector;
-    placesVector.reserve(places_.size());
+    std::vector<PlaceID> placeIDVec;
+    placeIDVec.reserve(places_.size());
     for (const auto &pair : places_){
-        placesVector.push_back(pair.first);
+        placeIDVec.push_back(pair.first);
     }
-    return placesVector;
+    return placeIDVec;
 
     // Replace the line below with your implementation
     //throw NotImplemented();
@@ -59,7 +59,7 @@ std::vector<PlaceID> Datastructures::all_places()
 
 bool Datastructures::add_place(PlaceID id, const Name& name, PlaceType type, Coord xy)
 {
-    return places_.insert({id, {id, name, type, xy}}).second;
+    return places_.insert({id, {name, type, xy}}).second;
 }
 
 std::pair<Name, PlaceType> Datastructures::get_place_name_type(PlaceID id)
@@ -84,6 +84,34 @@ Coord Datastructures::get_place_coord(PlaceID id)
 
 std::vector<PlaceID> Datastructures::places_alphabetically()
 {
+
+    auto reqSpace = places_.size();
+    std::vector<PlaceID> sortedPlaceIDVec;
+
+    if (reqSpace == 0) {return sortedPlaceIDVec;}
+
+    sortedPlaceIDVec.reserve(reqSpace);
+    std::vector<std::pair<PlaceID, Name>> idNamePairVec;
+    idNamePairVec.reserve(reqSpace);
+    for (const auto &pair : places_) {
+        idNamePairVec.emplace_back(pair.first, pair.second.name);
+    }
+
+    std::sort(idNamePairVec.begin(),idNamePairVec.end(),
+              [](const auto a, const auto b) {return a.second < b.second;});
+
+
+
+    for (const auto &pair : idNamePairVec) {
+        sortedPlaceIDVec.push_back(pair.first);
+    }
+
+    return sortedPlaceIDVec;
+
+
+
+
+
     // Replace the line below with your implementation
     throw NotImplemented();
 }
