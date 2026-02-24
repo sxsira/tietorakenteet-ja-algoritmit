@@ -157,12 +157,14 @@ public:
     // std::hypot() applied 2*O(nlog(n)) times.
     std::vector<PlaceID> places_coord_order();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(n), where n is size of container places_.
+    // Short rationale for estimate: every element in container places_ is checked
+    // and if name matches to name in element ID of element is pushed back to return vector.
     std::vector<PlaceID> find_places_name(Name const& name);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(n), where n is size of container places_.
+    // Short rationale for estimate: every element in container places_ is checked
+    // and if type matches to type in element ID of element is pushed back to return vector.
     std::vector<PlaceID> find_places_type(PlaceType type);
 
     // Estimate of performance:

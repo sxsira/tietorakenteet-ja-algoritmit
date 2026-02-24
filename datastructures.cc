@@ -131,16 +131,28 @@ std::vector<PlaceID> Datastructures::places_coord_order()
 
 }
 
-std::vector<PlaceID> Datastructures::find_places_name(Name const& /*name*/)
+std::vector<PlaceID> Datastructures::find_places_name(Name const& name)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    std::vector<PlaceID> placeIDWithNameVec;
+
+    for (const auto& pair : places_) {
+        if (pair.second.name == name) {
+            placeIDWithNameVec.push_back(pair.first);
+        }
+    }
+    return placeIDWithNameVec;
 }
 
-std::vector<PlaceID> Datastructures::find_places_type(PlaceType /*type*/)
+std::vector<PlaceID> Datastructures::find_places_type(PlaceType type)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    std::vector<PlaceID> placeIDWithTypeVec;
+
+    for (const auto& pair : places_) {
+        if (pair.second.type == type) {
+            placeIDWithTypeVec.push_back(pair.first);
+        }
+    }
+    return placeIDWithTypeVec;
 }
 
 bool Datastructures::change_place_name(PlaceID /*id*/, const Name& /*newname*/)
