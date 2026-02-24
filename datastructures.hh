@@ -146,12 +146,15 @@ public:
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(2n + nlog(n).
+    // Short rationale for estimate: std::sort applied to vector once and vector of n
+    // elements constructd twice.
     std::vector<PlaceID> places_alphabetically();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(2n + nlog(n).
+    // Short rationale for estimate: std::sort applied to vector once and vector of n
+    // elements constructd twice.
+    // std::hypot() applied 2*O(nlog(n)) times.
     std::vector<PlaceID> places_coord_order();
 
     // Estimate of performance:
@@ -271,6 +274,12 @@ private:
 
     //unordered_map to store keys PlaceID values PlaceInfo struct
     std::unordered_map<PlaceID, PlaceInfo> places_;
+
+    //euclidean distance from origo
+    double euclidean_distance_from_origin(const Coord& xy);
+
+    bool smaller_coord(const Coord& a, const Coord& );
+
 };
 
 #endif // DATASTRUCTURES_HH

@@ -98,9 +98,7 @@ std::vector<PlaceID> Datastructures::places_alphabetically()
     }
 
     std::sort(idNamePairVec.begin(),idNamePairVec.end(),
-              [](const auto a, const auto b) {return a.second < b.second;});
-
-
+              [](const auto& a, const auto& b) {return a.second < b.second;});
 
     for (const auto &pair : idNamePairVec) {
         sortedPlaceIDVec.push_back(pair.first);
@@ -108,18 +106,29 @@ std::vector<PlaceID> Datastructures::places_alphabetically()
 
     return sortedPlaceIDVec;
 
-
-
-
-
-    // Replace the line below with your implementation
-    throw NotImplemented();
 }
 
 std::vector<PlaceID> Datastructures::places_coord_order()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    auto reqSpace = places_.size();
+    std::vector<PlaceID> sortedPlaceIDVec;
+
+    if (reqSpace == 0) {return sortedPlaceIDVec;}
+
+    std::vector<std::pair<PlaceID, Coord>> idCoordPairVec;
+    idCoordPairVec.reserve(reqSpace);
+    for (const auto &pair : places_) {
+        idCoordPairVec.emplace_back(pair.first, pair.second.coord);
+    }
+
+    std::sort(idCoordPairVec.begin(), idCoordPairVec.end(), [this](const auto& a, const auto& b) {return smaller_coord(a.second, b.second);});
+
+    for (const auto &pair : idCoordPairVec) {
+        sortedPlaceIDVec.push_back(pair.first);
+    }
+
+    return sortedPlaceIDVec;
+
 }
 
 std::vector<PlaceID> Datastructures::find_places_name(Name const& /*name*/)
@@ -264,4 +273,23 @@ Distance Datastructures::trim_ways()
 {
     // Replace the line below with your implementation
     throw NotImplemented();
+}
+
+double Datastructures::euclidean_distance_from_origin(const Coord &xy)
+{
+    return std::hypot(xy.x, xy.y);
+}
+
+bool Datastructures::smaller_coord(const Coord& a, const Coord& b)
+{
+    double euclideanDistanceA = euclidean_distance_from_origin(a);
+    double euclideanDistanceB = euclidean_distance_from_origin(b);
+
+    if (euclideanDistanceA < euclideanDistanceB) { return true; }
+
+    else if (euclideanDistanceB < euclideanDistanceA) { return false; }
+
+    else if (a.y < b.y) { return true;}
+
+    return false;
 }
