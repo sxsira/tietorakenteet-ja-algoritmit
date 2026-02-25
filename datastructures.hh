@@ -175,16 +175,22 @@ public:
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: inserting one element to unordered_map is
+    // on average O(1) according to cppreference.com
+    // https://en.cppreference.com/w/cpp/container/unordered_map/insert.html
     bool add_area(AreaID id, Name const& name, std::vector<Coord> coords);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from areas_ using find(id). This is constant on average and
+    // linear on the size of container in worst case.
+    // https://en.cppreference.com/w/cpp/container/unordered_map/find.html
     Name get_area_name(AreaID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from areas_ using find(id). This is constant on average and
+    // linear on the size of container in worst case.
+    // https://en.cppreference.com/w/cpp/container/unordered_map/find.html
     std::vector<Coord> get_area_coords(AreaID id);
 
     // Estimate of performance:
@@ -268,7 +274,6 @@ public:
 private:
     // Add stuff needed for your class implementation here
 
-    //PlaceInfo variables
     struct PlaceInfo
     {
         Name name;
@@ -276,8 +281,17 @@ private:
         Coord coord;
     };
 
-    //unordered_map to store keys PlaceID values PlaceInfo struct
+    struct AreaInfo
+    {
+        Name name;
+        std::vector<Coord> coords;
+    };
+
+    //unordered_map to store pairs PlaceID, PlaceInfo
     std::unordered_map<PlaceID, PlaceInfo> places_;
+
+    //unordered_map to store pairs AreadID, AreaInfo
+    std::unordered_map<AreaID, AreaInfo> areas_;
 
     //euclidean distance from origo
     double euclidean_distance_from_origin(const Coord& xy);

@@ -53,8 +53,6 @@ std::vector<PlaceID> Datastructures::all_places()
     }
     return placeIDVec;
 
-    // Replace the line below with your implementation
-    //throw NotImplemented();
 }
 
 bool Datastructures::add_place(PlaceID id, const Name& name, PlaceType type, Coord xy)
@@ -165,28 +163,37 @@ bool Datastructures::change_place_name(PlaceID id, const Name& newname)
     return true;
 }
 
-bool Datastructures::add_area(AreaID /*id*/, const Name &/*name*/, std::vector<Coord> /*coords*/)
+bool Datastructures::add_area(AreaID id, const Name &name, std::vector<Coord> coords)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+   return areas_.insert({id, {name, coords}}).second;
 }
 
-Name Datastructures::get_area_name(AreaID /*id*/)
+Name Datastructures::get_area_name(AreaID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    const auto it = areas_.find(id);
+    if (it == areas_.end()) {
+        return NO_NAME;
+    }
+    return it->second.name;
 }
 
-std::vector<Coord> Datastructures::get_area_coords(AreaID /*id*/)
+std::vector<Coord> Datastructures::get_area_coords(AreaID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    const auto it = areas_.find(id);
+    if (it == areas_.end()) {
+        return std::vector<Coord> {NO_COORD};
+    }
+    return it->second.coords;
 }
 
 std::vector<AreaID> Datastructures::all_areas()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    std::vector<AreaID> areaIDVec;
+    areaIDVec.reserve(areas_.size());
+    for (const auto &pair : areas_){
+        areaIDVec.push_back(pair.first);
+    }
+    return areaIDVec;
 }
 
 bool Datastructures::add_subarea_to_area(AreaID /*id*/, AreaID /*parentid*/)
