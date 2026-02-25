@@ -167,8 +167,10 @@ public:
     // and if type matches to type in element ID of element is pushed back to return vector.
     std::vector<PlaceID> find_places_type(PlaceType type);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from places using find(id). This is constant on average and
+    // linear on the size of container in worst case.
+    // https://en.cppreference.com/w/cpp/container/unordered_map/find.html
     bool change_place_name(PlaceID id, Name const& newname);
 
     // We recommend you implement the operations below only after implementing the ones above

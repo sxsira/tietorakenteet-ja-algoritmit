@@ -155,10 +155,14 @@ std::vector<PlaceID> Datastructures::find_places_type(PlaceType type)
     return placeIDWithTypeVec;
 }
 
-bool Datastructures::change_place_name(PlaceID /*id*/, const Name& /*newname*/)
+bool Datastructures::change_place_name(PlaceID id, const Name& newname)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    const auto it = places_.find(id);
+    if (it == places_.end()) {
+        return false;
+    }
+    it->second.name = newname;
+    return true;
 }
 
 bool Datastructures::add_area(AreaID /*id*/, const Name &/*name*/, std::vector<Coord> /*coords*/)
