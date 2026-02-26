@@ -212,7 +212,7 @@ bool Datastructures::add_subarea_to_area(AreaID id, AreaID parentid)
     }
 
     it->second.parentArea = parentid;
-    itParent->second.subAreaIDs.push_back(parentid);
+    itParent->second.subAreaIDs.push_back(id);
 
     return true;
 
@@ -234,6 +234,7 @@ std::vector<AreaID> Datastructures::subarea_in_areas(AreaID id)
     return parentAreas;
 }
 
+
 void Datastructures::recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& parentAreas, AreaID id)
 {
     const auto it = areas_.find(id);
@@ -248,10 +249,36 @@ void Datastructures::recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& 
 
 }
 
-std::vector<AreaID> Datastructures::all_subareas_in_area(AreaID /*id*/)
+
+
+std::vector<AreaID> Datastructures::all_subareas_in_area(AreaID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    auto it = areas_.find(id);
+
+    if (it == areas_.end()){
+        return {NO_AREA};
+    }
+
+    std::vector<AreaID> subAreas;
+    recursive_add_sub_AreaID_to_vector(subAreas, id);
+
+    return subAreas;
+}
+
+
+void Datastructures::recursive_add_sub_AreaID_to_vector(std::vector<AreaID> &subAreas, AreaID id)
+{
+    auto it = areas_.find(id);
+
+    if (it->second.subAreaIDs.empty()) { return; }
+
+    subAreas.insert(subAreas.end(), it->second.subAreaIDs.begin(), it->second.subAreaIDs.end());
+
+    for (const auto id : it->second.subAreaIDs) {
+
+        recursive_add_sub_AreaID_to_vector(subAreas, id);
+    }
+
 }
 
 std::vector<PlaceID> Datastructures::places_closest_to(Coord /*xy*/, PlaceType /*type*/)

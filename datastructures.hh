@@ -217,7 +217,9 @@ public:
     // We recommend you implement the operations below only after implementing the ones above
 
     // Estimate of performance:
-    // Short rationale for estimate:
+    // Short rationale for estimate: for each recursion subAreaIDs are inserted to vector using std::insert()
+    // this linear in the number of elements in vector aftere insertion happens or linear in the number of elements inserted.
+    // correct pairs are searched from areas_ using find() once in main function and 1 + sum of subareas found on each recusion level.
     std::vector<AreaID> all_subareas_in_area(AreaID id);
 
     // Estimate of performance:
@@ -311,6 +313,8 @@ private:
     bool smaller_coord(const Coord& a, const Coord& b);
 
     void recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& parentAreas, AreaID id);
+
+    void recursive_add_sub_AreaID_to_vector(std::vector<AreaID>& subAreas, AreaID id);
 
 };
 
