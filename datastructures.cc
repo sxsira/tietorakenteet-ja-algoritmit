@@ -42,6 +42,7 @@ int Datastructures::place_count()
 void Datastructures::clear_all()
 {
     places_.clear();
+    areas_.clear();
 }
 
 std::vector<PlaceID> Datastructures::all_places()
@@ -196,16 +197,55 @@ std::vector<AreaID> Datastructures::all_areas()
     return areaIDVec;
 }
 
-bool Datastructures::add_subarea_to_area(AreaID /*id*/, AreaID /*parentid*/)
+bool Datastructures::add_subarea_to_area(AreaID id, AreaID parentid)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    const auto it = areas_.find(id);
+
+    if (it == areas_.end() or it->second.parentArea != NO_AREA) {
+        return false;
+    }
+
+    const auto itParent = areas_.find(parentid);
+
+    if (itParent == areas_.end()) {
+        return false;
+    }
+
+    it->second.parentArea = parentid;
+    itParent->second.subAreaIDs.push_back(parentid);
+
+    return true;
+
+
 }
 
-std::vector<AreaID> Datastructures::subarea_in_areas(AreaID /*id*/)
+std::vector<AreaID> Datastructures::subarea_in_areas(AreaID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    auto it = areas_.find(id);
+
+    if (it == areas_.end()){
+        return {NO_AREA};
+    }
+
+    std::vector<AreaID> parentAreas;
+
+    recursive_add_parent_AreaID_to_vector(parentAreas, it->first);
+
+    return parentAreas;
+}
+
+void Datastructures::recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& parentAreas, AreaID id)
+{
+    const auto it = areas_.find(id);
+
+    const auto parentID = it->second.parentArea;
+    if (parentID == NO_AREA) { return; }
+
+    parentAreas.push_back(parentID);
+
+    recursive_add_parent_AreaID_to_vector(parentAreas, it->second.parentArea);
+
+
 }
 
 std::vector<AreaID> Datastructures::all_subareas_in_area(AreaID /*id*/)
@@ -316,3 +356,5 @@ bool Datastructures::smaller_coord(const Coord& a, const Coord& b)
 
     return false;
 }
+
+

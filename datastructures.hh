@@ -10,6 +10,8 @@
 #include <limits>
 #include <functional>
 #include <source_location>
+//#include <unordered_set>
+#include <unordered_map>
 
 // Types for IDs
 using PlaceID = long long int;
@@ -120,10 +122,10 @@ public:
     void clear_all();
 
     // Estimate of performance: θ(n), where n is the size of container.
-    // Short rationale for estimate: for each pair in places key is added to
+    // Short rationale for estimate: for each pair in places_ key is added to
     // vector using push_back(). Inserting to the end of vector is always constant if vector size
     // is not increased.
-    // Vector size is set to places size before to avoid memory reallocation.
+    // Vector size is set to places_ size before iteration to avoid memory reallocation.
     std::vector<PlaceID> all_places();
 
     // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
@@ -193,16 +195,23 @@ public:
     // https://en.cppreference.com/w/cpp/container/unordered_map/find.html
     std::vector<Coord> get_area_coords(AreaID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate
+    // Estimate of performance: θ(n), where n is the size of container.
+    // Short rationale for estimate: for each pair in areas_ key is added to
+    // vector using push_back(). Inserting to the end of vector is always constant if vector size
+    // is not increased.
+    // Vector size is set to areas_ size before iteration to avoid memory reallocation.
     std::vector<AreaID> all_areas();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(2n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from areas_ using find(id). This is done twice. This is constant on average and
+    // linear on the size of container in worst case.
     bool add_subarea_to_area(AreaID id, AreaID parentid);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n*(i+1)), where n is size of the container
+    // and i is number of recursions performed.
+    // Short rationale for estimate: correct pair is searched from areas_ once in main
+    // function and once for each recusion in recursive function. For example if area
+    // has 1 direct parent and 2 undirect parents areas_.find() is called 4 times
     std::vector<AreaID> subarea_in_areas(AreaID id);
 
     // We recommend you implement the operations below only after implementing the ones above
@@ -285,18 +294,23 @@ private:
     {
         Name name;
         std::vector<Coord> coords;
+        AreaID parentArea = NO_AREA;
+        std::vector<AreaID> subAreaIDs;
     };
 
-    //unordered_map to store pairs PlaceID, PlaceInfo
+    // unordered_map to store pairs PlaceID, PlaceInfo
     std::unordered_map<PlaceID, PlaceInfo> places_;
 
-    //unordered_map to store pairs AreadID, AreaInfo
+    // unordered_map to store pairs AreadID, AreaInfo
     std::unordered_map<AreaID, AreaInfo> areas_;
 
-    //euclidean distance from origo
+    // euclidean distance from origo
     double euclidean_distance_from_origin(const Coord& xy);
 
-    bool smaller_coord(const Coord& a, const Coord& );
+    // compare coords return true if a is "smaller" than b
+    bool smaller_coord(const Coord& a, const Coord& b);
+
+    void recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& parentAreas, AreaID id);
 
 };
 
