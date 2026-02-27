@@ -43,6 +43,7 @@ void Datastructures::clear_all()
 {
     places_.clear();
     areas_.clear();
+    clear_ways();
 }
 
 std::vector<PlaceID> Datastructures::all_places()
@@ -301,8 +302,7 @@ AreaID Datastructures::common_area_of_subareas(AreaID /*id1*/, AreaID /*id2*/)
 
 void Datastructures::clear_ways()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    ways_.clear();
 }
 
 std::vector<WayID> Datastructures::all_ways()

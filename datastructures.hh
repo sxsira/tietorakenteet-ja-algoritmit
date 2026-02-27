@@ -117,8 +117,8 @@ public:
     //https://en.cppreference.com/w/cpp/container/unordered_map/size.html
     int place_count();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(n_1 + n_2 + n_3), where n_x is number of elements in container.
+    // Short rationale for estimate: clear 3 std::unordered_map:s with likely different number of elements.
     void clear_all();
 
     // Estimate of performance: θ(n), where n is the size of container.
@@ -234,8 +234,8 @@ public:
     // Short rationale for estimate:
     AreaID common_area_of_subareas(AreaID id1, AreaID id2);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(n), where n is size of the ocntainer.
+    // Short rationale for estimate: clear std::unordered_map with clear().
     void clear_ways();
 
     // Estimate of performance:
@@ -305,6 +305,9 @@ private:
 
     // unordered_map to store pairs AreadID, AreaInfo
     std::unordered_map<AreaID, AreaInfo> areas_;
+
+    // adjasensy list for ways and way id's
+    std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>> ways_;
 
     // euclidean distance from origo
     double euclidean_distance_from_origin(const Coord& xy);
