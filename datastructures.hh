@@ -307,7 +307,10 @@ private:
     std::unordered_map<AreaID, AreaInfo> areas_;
 
     // adjasensy list for ways and way id's
-    std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>> ways_;
+    std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>> adjasency_;
+
+    // unordered_map to store pairs WayID, Coords.
+    std::unordered_map<WayID, std::pair<Coord, Coord>> ways_;
 
     // euclidean distance from origo
     double euclidean_distance_from_origin(const Coord& xy);
