@@ -44,6 +44,7 @@ void Datastructures::clear_all()
     places_.clear();
     areas_.clear();
     clear_ways();
+    adjasency_.clear();
 }
 
 std::vector<PlaceID> Datastructures::all_places()
@@ -167,7 +168,7 @@ bool Datastructures::change_place_name(PlaceID id, const Name& newname)
 
 bool Datastructures::add_area(AreaID id, const Name &name, std::vector<Coord> coords)
 {
-   return areas_.insert({id, {name, coords}}).second;
+    return areas_.insert({id, {name, coords}}).second;
 }
 
 Name Datastructures::get_area_name(AreaID id)
@@ -303,6 +304,7 @@ AreaID Datastructures::common_area_of_subareas(AreaID /*id1*/, AreaID /*id2*/)
 void Datastructures::clear_ways()
 {
     ways_.clear();
+    adjasency_.clear();
 }
 
 std::vector<WayID> Datastructures::all_ways()

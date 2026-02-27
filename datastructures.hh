@@ -117,8 +117,8 @@ public:
     //https://en.cppreference.com/w/cpp/container/unordered_map/size.html
     int place_count();
 
-    // Estimate of performance: θ(n_1 + n_2 + n_3), where n_x is number of elements in container.
-    // Short rationale for estimate: clear 3 std::unordered_map:s with likely different number of elements.
+    // Estimate of performance: θ(n_1 + n_2 + n_3+ n_4), where n_x is number of elements in x container.
+    // Short rationale for estimate: clear 4 std::unordered_maps containing likely different number of elements.
     void clear_all();
 
     // Estimate of performance: θ(n), where n is the size of container.
@@ -287,17 +287,17 @@ private:
 
     struct PlaceInfo
     {
-        Name name;
-        PlaceType type;
+        Name name = NO_NAME;
+        PlaceType type = PlaceType::NO_TYPE;
         Coord coord;
     };
 
     struct AreaInfo
     {
-        Name name;
-        std::vector<Coord> coords;
+        Name name = NO_NAME;
+        std::vector<Coord> coords = {};
         AreaID parentArea = NO_AREA;
-        std::vector<AreaID> subAreaIDs;
+        std::vector<AreaID> subAreaIDs = {};
     };
 
     // unordered_map to store pairs PlaceID, PlaceInfo
@@ -307,7 +307,7 @@ private:
     std::unordered_map<AreaID, AreaInfo> areas_;
 
     // adjasensy list for ways and way id's
-    std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>> adjasency_;
+    std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>, CoordHash> adjasency_;
 
     // unordered_map to store pairs WayID, Coords.
     std::unordered_map<WayID, std::pair<Coord, Coord>> ways_;
