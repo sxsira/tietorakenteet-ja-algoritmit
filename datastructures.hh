@@ -238,16 +238,20 @@ public:
     // Short rationale for estimate: clear std::unordered_map with clear().
     void clear_ways();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: θ(n), where n is the size of container.
+    // Short rationale for estimate: for each pair in ways_ key is added to
+    // vector using push_back(). Inserting to the end of vector is always constant if vector size
+    // is not increased.
+    // Vector size is set to places_ size before iteration to avoid memory reallocation.
     std::vector<WayID> all_ways();
 
     // Estimate of performance:
     // Short rationale for estimate:
     bool add_way(WayID id, std::vector<Coord> coords);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
+    // Short rationale for estimate: correct pair is searched from ways_ using find(id). This is constant on average and
+    // linear on the size of container in worst case.
     std::vector<Coord> get_way_coords(WayID id);
 
     // Estimate of performance:
@@ -310,7 +314,7 @@ private:
     std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>, CoordHash> adjasency_;
 
     // unordered_map to store pairs WayID, Coords.
-    std::unordered_map<WayID, std::pair<Coord, Coord>> ways_;
+    std::unordered_map<WayID, std::vector<Coord>> ways_;
 
     // euclidean distance from origo
     double euclidean_distance_from_origin(const Coord& xy);

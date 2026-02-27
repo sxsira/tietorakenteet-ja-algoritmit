@@ -309,21 +309,31 @@ void Datastructures::clear_ways()
 
 std::vector<WayID> Datastructures::all_ways()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    std::vector<WayID> wayIDVec;
+    wayIDVec.reserve(areas_.size());
+    for (const auto &pair : ways_){
+        wayIDVec.push_back(pair.first);
+    }
+    return wayIDVec;
 }
 
-bool Datastructures::add_way(WayID /*id*/, std::vector<Coord> /*coords*/)
-{   
-    // Replace the line below with your implementation
-    throw NotImplemented();
-}
-
-std::vector<Coord> Datastructures::get_way_coords(WayID /*id*/)
+bool Datastructures::add_way(WayID id, std::vector<Coord> coords)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    if (ways_.insert({id, coords}).second) {
+        return true;
+    }
+    return false;
 }
+
+std::vector<Coord> Datastructures::get_way_coords(WayID id)
+{
+    const auto it = ways_.find(id);
+    if(it == ways_.end()) {
+        return {NO_COORD};
+    }
+        return it->second;
+    }
+
 
 std::vector<std::pair<WayID, Coord>> Datastructures::ways_from(Coord /*xy*/)
 {
