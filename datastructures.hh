@@ -304,6 +304,12 @@ private:
         std::vector<AreaID> subAreaIDs = {};
     };
 
+    struct Edge
+    {
+        Coord vertex = NO_COORD;
+        WayID way = NO_WAY;
+    };
+
     // unordered_map to store pairs PlaceID, PlaceInfo
     std::unordered_map<PlaceID, PlaceInfo> places_;
 
@@ -311,7 +317,7 @@ private:
     std::unordered_map<AreaID, AreaInfo> areas_;
 
     // adjasensy list for ways and way id's
-    std::unordered_map<Coord, std::vector<std::pair<WayID, Coord>>, CoordHash> adjasency_;
+    std::unordered_map<Coord, std::vector<Edge>, CoordHash> adjasency_;
 
     // unordered_map to store pairs WayID, Coords.
     std::unordered_map<WayID, std::vector<Coord>> ways_;
@@ -325,6 +331,8 @@ private:
     void recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& parentAreas, AreaID id);
 
     void recursive_add_sub_AreaID_to_vector(std::vector<AreaID>& subAreas, AreaID id);
+
+    void add_way_to_adjasency_(WayID id, const std::vector<Coord>& coords);
 
 };
 

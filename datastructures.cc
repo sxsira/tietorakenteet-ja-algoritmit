@@ -122,7 +122,8 @@ std::vector<PlaceID> Datastructures::places_coord_order()
         idCoordPairVec.emplace_back(pair.first, pair.second.coord);
     }
 
-    std::sort(idCoordPairVec.begin(), idCoordPairVec.end(), [this](const auto& a, const auto& b) {return smaller_coord(a.second, b.second);});
+    std::sort(idCoordPairVec.begin(), idCoordPairVec.end(),
+              [this](const auto& a, const auto& b) {return smaller_coord(a.second, b.second);});
 
     for (const auto &pair : idCoordPairVec) {
         sortedPlaceIDVec.push_back(pair.first);
@@ -283,6 +284,8 @@ void Datastructures::recursive_add_sub_AreaID_to_vector(std::vector<AreaID> &sub
 
 }
 
+
+
 std::vector<PlaceID> Datastructures::places_closest_to(Coord /*xy*/, PlaceType /*type*/)
 {
     // Replace the line below with your implementation
@@ -320,10 +323,21 @@ std::vector<WayID> Datastructures::all_ways()
 bool Datastructures::add_way(WayID id, std::vector<Coord> coords)
 {
     if (ways_.insert({id, coords}).second) {
+        add_way_to_adjasency_(id, coords);
         return true;
     }
     return false;
 }
+
+void Datastructures::add_way_to_adjasency_(WayID id, const std::vector<Coord>& coords)
+{
+    const Coord& startPoint = coords.front();
+    const Coord& endPoint   = coords.back();
+
+    adjasency_[startPoint].emplace_back(Edge{endPoint, id});
+    adjasency_[endPoint].emplace_back(Edge{startPoint, id});
+}
+
 
 std::vector<Coord> Datastructures::get_way_coords(WayID id)
 {
