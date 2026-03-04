@@ -356,10 +356,9 @@ std::vector<PlaceID> Datastructures::places_closest_to(Coord xy, PlaceType type)
 
 }
 
-bool Datastructures::remove_place(PlaceID /*id*/)
+bool Datastructures::remove_place(PlaceID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    return places_.erase(id);
 }
 
 AreaID Datastructures::common_area_of_subareas(AreaID /*id1*/, AreaID /*id2*/)
