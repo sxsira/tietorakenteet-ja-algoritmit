@@ -13,6 +13,7 @@
 //#include <unordered_set>
 #include <unordered_map>
 
+
 // Types for IDs
 using PlaceID = long long int;
 using AreaID = long long int;
@@ -323,7 +324,10 @@ private:
     std::unordered_map<WayID, std::vector<Coord>> ways_;
 
     // euclidean distance from origo
-    double euclidean_distance_from_origin(const Coord& xy);
+    Distance euclidean_distance_from_origin(const Coord& xy);
+
+    // way distance between endpoints
+    Distance way_distance(WayID way);
 
     // compare coords return true if a is "smaller" than b
     bool smaller_coord(const Coord& a, const Coord& b);

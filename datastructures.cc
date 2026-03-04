@@ -6,6 +6,12 @@
 
 #include <cmath>
 
+#include <queue>
+
+#include <unordered_set>
+
+
+
 std::minstd_rand rand_engine; // Reasonably quick pseudo-random generator
 
 template <typename Type>
@@ -349,16 +355,130 @@ std::vector<Coord> Datastructures::get_way_coords(WayID id)
     }
 
 
-std::vector<std::pair<WayID, Coord>> Datastructures::ways_from(Coord /*xy*/)
+std::vector<std::pair<WayID, Coord>> Datastructures::ways_from(Coord xy)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    std::vector<std::pair<WayID, Coord>> waysFromXY = {};
+
+    const auto it = adjasency_.find(xy);
+    if ( it == adjasency_.end()) { return waysFromXY; }
+
+    for (const Edge& edge : it->second) {
+        waysFromXY.emplace_back(edge.way, edge.vertex);
+    }
+    return waysFromXY;
 }
 
-std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_any(Coord /*fromxy*/, Coord /*toxy*/)
+std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_any(Coord fromxy, Coord toxy)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+
+    auto itFrom = adjasency_.find(fromxy);
+    auto itTo = adjasency_.find(toxy);
+
+    // Invalid vertices.
+    if ( itFrom == adjasency_.end() or itTo == adjasency_.end()) {
+        return {{NO_COORD, NO_WAY, NO_DISTANCE}};
+    }
+
+    std::queue<Coord> q;
+    std::unordered_map<Coord, Edge, CoordHash> traversed;
+
+    q.push(fromxy);
+    traversed.insert({fromxy, {NO_COORD, NO_WAY}});
+
+    // Iterate trough coords inside queue until queue is empty.
+    while (!q.empty()) {
+
+        Coord currentXY = q.front();
+        q.pop();
+
+        // Stop if destination coord is found.
+        if (currentXY == toxy) { break; }
+
+        // Iterate trough all edges of current vertex and add them to traversed.
+        // Traversed consists of pairs, where first is endpoint vertex and second is way id and startpoint vertex.
+        for ( const auto& edge : adjasency_[currentXY]) {
+
+            Coord nextVertex = edge.vertex;
+
+            if (!traversed.contains(nextVertex)) {
+
+                traversed[nextVertex] = {currentXY, edge.way};
+                q.push(nextVertex);
+            }
+        }
+
+
+    }
+
+    // reverse route between a and b without distance.
+    std::vector<std::tuple<Coord, WayID, Distance>> reverseRoute;
+
+    //no route
+    if (!traversed.contains(toxy)) {
+        return {};
+    }
+
+    //form route end to start without distance
+
+    auto currentxyIt = traversed.find(toxy);
+
+    Edge edgeToPrevious = currentxyIt->second;
+
+    auto traversedEndIt = traversed.end();
+
+    auto fromxyIt = traversed.find(fromxy);
+
+    while (currentxyIt != fromxyIt) {
+
+        //return empty vector incase there is somethins wrong with traversed data.
+        if (currentxyIt == traversedEndIt or fromxyIt == traversedEndIt) {
+            return {};
+        }
+
+        reverseRoute.emplace_back(currentxyIt->first, currentxyIt->second.way, 0);
+
+        currentxyIt = traversed.find(currentxyIt->second.vertex);
+
+
+
+    }
+
+    reverseRoute.emplace_back(fromxy, NO_WAY, 0);
+
+    //correct route with distances
+
+    Distance travelledDistance = 0;
+    std::vector<std::tuple<Coord, WayID, Distance>> correctRoute;
+    const auto reverseRouteRendIt = reverseRoute.rend();
+
+    for ( auto reverseIt = reverseRoute.rbegin(); reverseIt != reverseRoute.rend(); ++reverseIt ) {
+
+        const auto currentCoord = std::get<0>(*reverseIt);
+
+        const auto wayToCC = std::get<1>(*reverseIt);
+
+        const auto nextElemIt = reverseIt + 1;
+
+        if ( wayToCC != NO_WAY) {
+            travelledDistance = travelledDistance + way_distance(wayToCC);
+        }
+
+        if ( nextElemIt == reverseRouteRendIt) {
+            correctRoute.emplace_back(currentCoord, NO_WAY, travelledDistance);
+        }
+
+        else {
+            correctRoute.emplace_back(currentCoord, std::get<1>(*nextElemIt), travelledDistance);
+        }
+
+    }
+
+
+
+    return correctRoute;
+
+
+
 }
 
 bool Datastructures::remove_way(WayID /*id*/)
@@ -391,15 +511,22 @@ Distance Datastructures::trim_ways()
     throw NotImplemented();
 }
 
-double Datastructures::euclidean_distance_from_origin(const Coord &xy)
+Distance Datastructures::euclidean_distance_from_origin(const Coord &xy)
 {
     return std::hypot(xy.x, xy.y);
 }
 
+Distance Datastructures::way_distance(WayID way)
+{
+    auto waycoords = get_way_coords(way);
+    Distance distancexyxy = std::hypot(waycoords[0].x - waycoords[1].x, waycoords[0].y - waycoords[1].y);
+    return distancexyxy;
+}
+
 bool Datastructures::smaller_coord(const Coord& a, const Coord& b)
 {
-    double euclideanDistanceA = euclidean_distance_from_origin(a);
-    double euclideanDistanceB = euclidean_distance_from_origin(b);
+    Distance euclideanDistanceA = euclidean_distance_from_origin(a);
+    Distance euclideanDistanceB = euclidean_distance_from_origin(b);
 
     if (euclideanDistanceA < euclideanDistanceB) { return true; }
 
