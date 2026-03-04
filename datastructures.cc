@@ -292,10 +292,68 @@ void Datastructures::recursive_add_sub_AreaID_to_vector(std::vector<AreaID> &sub
 
 
 
-std::vector<PlaceID> Datastructures::places_closest_to(Coord /*xy*/, PlaceType /*type*/)
+std::vector<PlaceID> Datastructures::places_closest_to(Coord xy, PlaceType type)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    std::vector<std::pair<PlaceID, Coord>> placeIdCoordVec;
+
+
+    if (type == PlaceType::NO_TYPE) {
+        placeIdCoordVec.reserve(places_.size());
+        for (auto& pair : places_) {
+            placeIdCoordVec.emplace_back(pair.first, pair.second.coord);
+        }
+
+    }
+
+    else {
+        for (auto& pair :places_) {
+            if (pair.second.type == type) {
+                placeIdCoordVec.emplace_back(pair.first, pair.second.coord);
+            }
+        }
+    }
+
+
+    const auto i = placeIdCoordVec.size();
+    auto beginIt = placeIdCoordVec.begin();
+    auto endIt = placeIdCoordVec.end();
+
+    switch (i) {
+    case 0:
+
+        return {};
+
+    case 1:
+
+        return {placeIdCoordVec.begin()->first};
+
+    case 2:
+
+        std::sort(beginIt, endIt,
+                  [this, xy] (const auto& a, const auto& b) {return smaller_coord(a.second, b.second, xy);});
+        return {beginIt->first, (beginIt + 1)->first};
+
+    default:
+
+        std::nth_element(beginIt, beginIt + 3, endIt,
+                         [this, xy] (const auto& a, const auto& b) {return smaller_coord(a.second, b.second, xy);});
+
+        std::sort(beginIt, beginIt + 3,
+                  [this, xy] (const auto& a, const auto& b) {return smaller_coord(a.second, b.second, xy);});
+
+        return {beginIt->first, (beginIt + 1)->first, (beginIt + 2)->first};
+
+
+    }
+
+    std::vector<PlaceID> sortedIDVec;
+
+    for (const auto& pair : placeIdCoordVec) {
+        sortedIDVec.push_back(pair.first);
+    }
+    return sortedIDVec;
+
+
 }
 
 bool Datastructures::remove_place(PlaceID /*id*/)
@@ -564,6 +622,11 @@ Distance Datastructures::euclidean_distance_from_origin(const Coord &xy)
     return std::hypot(xy.x, xy.y);
 }
 
+Distance Datastructures::euclidean_distance_a_b(std::pair<Coord, Coord> coordPair)
+{
+    return std::hypot(coordPair.first.x - coordPair.second.x, coordPair.first.y - coordPair.second.y);
+}
+
 Distance Datastructures::way_distance(WayID way)
 {
     const auto& waycoords = get_way_coords(way);
@@ -582,18 +645,20 @@ Distance Datastructures::way_distance(WayID way)
     return distancexyxy;
 }
 
-bool Datastructures::smaller_coord(const Coord& a, const Coord& b)
+bool Datastructures::smaller_coord(const Coord& a, const Coord& b, const Coord& comparePoint)
 {
-    Distance euclideanDistanceA = euclidean_distance_from_origin(a);
-    Distance euclideanDistanceB = euclidean_distance_from_origin(b);
+    Distance euclideanDistanceACP = euclidean_distance_a_b({a, comparePoint});
+    Distance euclideanDistanceBCP = euclidean_distance_a_b({b, comparePoint});
 
-    if (euclideanDistanceA < euclideanDistanceB) { return true; }
+    if (euclideanDistanceACP < euclideanDistanceBCP) { return true; }
 
-    else if (euclideanDistanceB < euclideanDistanceA) { return false; }
+    else if (euclideanDistanceBCP < euclideanDistanceACP) { return false; }
 
     else if (a.y < b.y) { return true;}
 
     return false;
 }
+
+
 
 

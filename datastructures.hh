@@ -326,11 +326,14 @@ private:
     // euclidean distance from origo
     Distance euclidean_distance_from_origin(const Coord& xy);
 
+    // euclidean distance between coords a and b
+    Distance euclidean_distance_a_b(std::pair<Coord, Coord> coordPair);
+
     // way distance between endpoints
     Distance way_distance(WayID way);
 
     // compare coords return true if a is "smaller" than b
-    bool smaller_coord(const Coord& a, const Coord& b);
+    bool smaller_coord(const Coord& a, const Coord& b, const Coord& comparePoint = {0, 0});
 
     void recursive_add_parent_AreaID_to_vector(std::vector<AreaID>& parentAreas, AreaID id);
 
