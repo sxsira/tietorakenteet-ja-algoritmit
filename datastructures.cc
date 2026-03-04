@@ -518,8 +518,19 @@ Distance Datastructures::euclidean_distance_from_origin(const Coord &xy)
 
 Distance Datastructures::way_distance(WayID way)
 {
-    auto waycoords = get_way_coords(way);
-    Distance distancexyxy = std::hypot(waycoords[0].x - waycoords[1].x, waycoords[0].y - waycoords[1].y);
+    const auto& waycoords = get_way_coords(way);
+
+    auto endIt = waycoords.end();
+
+    auto it = waycoords.begin();
+
+    Distance distancexyxy = 0;
+
+    while (std::next(it) != endIt) {
+        distancexyxy = distancexyxy + std::hypot(it->x - (it + 1)->x, it->y - (it + 1)->y);
+        ++it;
+    }
+
     return distancexyxy;
 }
 
