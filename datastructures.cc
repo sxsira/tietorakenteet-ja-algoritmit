@@ -481,10 +481,58 @@ std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_any(Coord
 
 }
 
-bool Datastructures::remove_way(WayID /*id*/)
+bool Datastructures::remove_way(WayID id)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+
+    auto waycoords = get_way_coords(id);
+
+    if (waycoords.front() == NO_COORD ) { return false; }
+
+    const Coord endpoint1 = waycoords.front();
+    const Coord endpoint2 = waycoords.back();
+
+    auto vertex1 = adjasency_.find(endpoint1);
+    auto vertex2 = adjasency_.find(endpoint2);
+
+    // Vertex1
+    // Only one edge/way from vertex -> remove vertex from adjasency_.
+    if (vertex1->second.size() == 1 ) {
+        adjasency_.erase(vertex1);
+    }
+
+    // More than one edge/way from vertex -> only remove edge from vertex.
+    else {
+        for (auto it = vertex1->second.begin(); it != vertex1->second.end();) {
+            if (it->way == id) {
+                it = vertex1->second.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
+    }
+
+    // Only one edge/way from vertex -> remove vertex from adjasency_.
+    if (vertex2->second.size() == 1 ) {
+        adjasency_.erase(vertex2);
+    }
+
+    // Vertex2
+    // More than one edge/way from vertex -> only remove edge from vertex.
+    else {
+        for (auto it = vertex2->second.begin(); it != vertex2->second.end();) {
+            if (it->way == id) {
+                it = vertex2->second.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
+    }
+
+    ways_.erase(id);
+    return true;
+
 }
 
 std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_least_crossroads(Coord /*fromxy*/, Coord /*toxy*/)
@@ -527,7 +575,7 @@ Distance Datastructures::way_distance(WayID way)
     Distance distancexyxy = 0;
 
     while (std::next(it) != endIt) {
-        distancexyxy = distancexyxy + std::hypot(it->x - (it + 1)->x, it->y - (it + 1)->y);
+        distancexyxy = distancexyxy + std::hypot(it->x - std::next(it)->x, it->y - std::next(it)->y);
         ++it;
     }
 
