@@ -361,10 +361,62 @@ bool Datastructures::remove_place(PlaceID id)
     return places_.erase(id);
 }
 
-AreaID Datastructures::common_area_of_subareas(AreaID /*id1*/, AreaID /*id2*/)
+AreaID Datastructures::common_area_of_subareas(AreaID id1, AreaID id2)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    auto areaIt1 = areas_.find(id1);
+    auto areaIt2 = areas_.find(id2);
+    auto areaEndIt = areas_.end();
+
+    if (areaIt1 == areaEndIt or areaIt2 == areaEndIt) { return NO_AREA; }
+
+    //if (areaIt1->second.parentArea == areaIt2->second.parentArea) { return NO_AREA;}
+
+    std::vector<Parent_sub_area> path1;
+    std::vector<Parent_sub_area> path2;
+
+    recursive_add_parentA_subA_to_vec(id1, path1);
+    recursive_add_parentA_subA_to_vec(id2, path2);
+
+    AreaID common_area = NO_AREA;
+
+    auto rBeginP1 = path1.rbegin() + 1;
+    auto rEndP1 = path1.rend();
+
+    auto rBeginP2 = path2.rbegin() + 1;
+    auto rEndP2 = path2.rend();
+
+    while (rBeginP1 != rEndP1 and rBeginP2 != rEndP2) {
+        if (rBeginP1->parentAreaID == rBeginP2->parentAreaID and rBeginP1->subAreaID != rBeginP2->subAreaID) {
+            common_area = rBeginP1->parentAreaID;
+            break;
+
+        }
+        rBeginP1++;
+        rBeginP2++;
+    }
+
+    return common_area;
+
+
+
+
+}
+
+void Datastructures::recursive_add_parentA_subA_to_vec(
+    AreaID subAreaID, std::vector<Parent_sub_area>& parentA_subA_vec)
+{
+    if (areas_.contains(subAreaID)) {
+
+        auto areaInfoIt = areas_.find(subAreaID);
+        AreaID parentA = areaInfoIt->second.parentArea;
+
+        parentA_subA_vec.push_back({parentA, subAreaID});
+
+        recursive_add_parentA_subA_to_vec(parentA, parentA_subA_vec);
+    }
+
+    return;
+
 }
 
 void Datastructures::clear_ways()
@@ -394,12 +446,21 @@ bool Datastructures::add_way(WayID id, std::vector<Coord> coords)
 
 void Datastructures::add_way_to_adjasency_(WayID id, const std::vector<Coord>& coords)
 {
+
     const Coord& startPoint = coords.front();
     const Coord& endPoint   = coords.back();
+
+    // Avoid adding ducplicates to adjasency_ if way is a loop.
+    if (startPoint == endPoint) {
+        adjasency_[startPoint].emplace_back(Edge{endPoint, id});
+        return;
+    }
 
     adjasency_[startPoint].emplace_back(Edge{endPoint, id});
     adjasency_[endPoint].emplace_back(Edge{startPoint, id});
 }
+
+
 
 
 std::vector<Coord> Datastructures::get_way_coords(WayID id)

@@ -311,6 +311,12 @@ private:
         WayID way = NO_WAY;
     };
 
+    struct Parent_sub_area
+    {
+        AreaID parentAreaID = NO_AREA;
+        AreaID subAreaID = NO_AREA;
+    };
+
     // unordered_map to store pairs PlaceID, PlaceInfo
     std::unordered_map<PlaceID, PlaceInfo> places_;
 
@@ -340,6 +346,10 @@ private:
     void recursive_add_sub_AreaID_to_vector(std::vector<AreaID>& subAreas, AreaID id);
 
     void add_way_to_adjasency_(WayID id, const std::vector<Coord>& coords);
+
+    void recursive_add_parentA_subA_to_vec(AreaID subAreaID, std::vector<Parent_sub_area>& parentA_subA_vec);
+
+
 
 };
 
