@@ -653,10 +653,9 @@ bool Datastructures::remove_way(WayID id)
 
 }
 
-std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_least_crossroads(Coord /*fromxy*/, Coord /*toxy*/)
+std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_least_crossroads(Coord fromxy, Coord toxy)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    return route_any(fromxy, toxy);
 }
 
 std::vector<std::tuple<Coord, WayID> > Datastructures::route_with_cycle(Coord /*fromxy*/)
