@@ -379,18 +379,18 @@ AreaID Datastructures::common_area_of_subareas(AreaID id1, AreaID id2)
 
     AreaID common_area = NO_AREA;
 
+    //advance past always common parent NO_AREA
     auto rBeginP1 = path1.rbegin() + 1;
     auto rEndP1 = path1.rend();
 
     auto rBeginP2 = path2.rbegin() + 1;
     auto rEndP2 = path2.rend();
 
-    while (rBeginP1 != rEndP1 and rBeginP2 != rEndP2) {
-        if (rBeginP1->parentAreaID == rBeginP2->parentAreaID and rBeginP1->subAreaID != rBeginP2->subAreaID) {
-            common_area = rBeginP1->parentAreaID;
-            break;
 
-        }
+    while (rBeginP1 != rEndP1 and rBeginP2 != rEndP2) {
+        if (rBeginP1->parentAreaID != rBeginP2->parentAreaID) { break; }
+
+        common_area = rBeginP1->parentAreaID;
         rBeginP1++;
         rBeginP2++;
     }
