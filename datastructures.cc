@@ -8,6 +8,8 @@
 
 #include <queue>
 
+#include <stack>
+
 #include <unordered_set>
 
 
@@ -658,10 +660,110 @@ std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_least_cro
     return route_any(fromxy, toxy);
 }
 
-std::vector<std::tuple<Coord, WayID> > Datastructures::route_with_cycle(Coord /*fromxy*/)
+std::vector<std::tuple<Coord, WayID> > Datastructures::route_with_cycle(Coord fromxy)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+
+    auto itFrom = adjasency_.find(fromxy);
+
+
+    // Invalid vertex
+    if  (itFrom == adjasency_.end()) {
+        return {{NO_COORD, NO_WAY}};
+    }
+
+    //colour coding 0=white, 1=gray, 2=black
+    std::unordered_map<Coord, int, CoordHash> colours;
+
+    for (auto const& pair : adjasency_) {
+
+        auto coord = pair.first;
+        colours[coord] = 0;
+    }
+
+
+
+
+    std::stack<Coord> s;
+
+    std::unordered_map<Coord, Coord, CoordHash> to_vertex_from_vertex;
+    std::unordered_map<Coord, WayID, CoordHash> to_vertex_from_way;
+
+    to_vertex_from_vertex[fromxy] = NO_COORD;
+    to_vertex_from_way[fromxy] = NO_WAY;
+
+    s.push(fromxy);
+
+        while (!s.empty()) {
+
+            auto u = s.top();
+
+
+            if (colours[u] == 0) {
+                colours[u] = 1;
+                s.push(u);
+
+                for (auto const& edge : adjasency_[u]) {
+
+                    if (colours[edge.vertex] == 0) {
+                        s.push(edge.vertex);
+                        to_vertex_from_vertex[edge.vertex] = u;
+                        to_vertex_from_way[edge.vertex] = edge.way;
+                    }
+
+                    else if (colours[edge.vertex] == 1) {
+
+
+                        //prevent going backwards
+                        if (to_vertex_from_vertex[u] == edge.vertex) {
+                            continue;
+
+                        }
+                        else {
+
+
+                        //from route backwards
+                        std::vector<std::tuple<Coord, WayID>> route;
+
+                        //route end
+                        route.push_back({edge.vertex, NO_WAY});
+
+                        //add second to last
+                        route.push_back({u, edge.way});
+
+                        //route form second to last
+                        Coord curr = u;
+
+                        while (to_vertex_from_vertex[curr] != NO_COORD) {
+                            WayID way_to_curr = to_vertex_from_way[curr];
+                            curr = to_vertex_from_vertex[curr];
+                            route.push_back({curr, way_to_curr});
+                        }
+
+                        // reverse route
+                        std::reverse(route.begin(), route.end());
+                        return route;
+
+                    }
+
+
+
+
+
+                    }
+                }
+            }
+            else  {
+                colours[u] = 2;
+                s.pop();
+            }
+
+
+
+    }
+    return {};
+
+
+
 }
 
 std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_shortest_distance(Coord /*fromxy*/, Coord /*toxy*/)

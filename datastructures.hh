@@ -309,12 +309,21 @@ private:
     {
         Coord vertex = NO_COORD;
         WayID way = NO_WAY;
+
     };
 
     struct Parent_sub_area
     {
         AreaID parentAreaID = NO_AREA;
         AreaID subAreaID = NO_AREA;
+    };
+
+    struct coord_colour
+
+    //colour coding 0=white, 1=gray, 2=black
+    {
+        Coord coord = NO_COORD;
+        int colour = 0;
     };
 
     // unordered_map to store pairs PlaceID, PlaceInfo
