@@ -614,6 +614,12 @@ bool Datastructures::remove_way(WayID id)
     auto vertex1 = adjasency_.find(endpoint1);
     auto vertex2 = adjasency_.find(endpoint2);
 
+    bool is_a_loop = false;
+
+    if (endpoint1 == endpoint2) {
+        is_a_loop = true;
+    }
+
     // Vertex1
     // Only one edge/way from vertex -> remove vertex from adjasency_.
     if (vertex1->second.size() == 1 ) {
@@ -632,10 +638,18 @@ bool Datastructures::remove_way(WayID id)
         }
     }
 
+    //fix loop issue
+    if (is_a_loop) {
+        ways_.erase(id);
+        return true;
+    }
+
     // Only one edge/way from vertex -> remove vertex from adjasency_.
     if (vertex2->second.size() == 1 ) {
         adjasency_.erase(vertex2);
     }
+
+
 
     // Vertex2
     // More than one edge/way from vertex -> only remove edge from vertex.
@@ -721,7 +735,7 @@ std::vector<std::tuple<Coord, WayID> > Datastructures::route_with_cycle(Coord fr
                         else {
 
 
-                        //from route backwards
+                        //formm route backwards
                         std::vector<std::tuple<Coord, WayID>> route;
 
                         //route end
@@ -766,10 +780,130 @@ std::vector<std::tuple<Coord, WayID> > Datastructures::route_with_cycle(Coord fr
 
 }
 
-std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_shortest_distance(Coord /*fromxy*/, Coord /*toxy*/)
+std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_shortest_distance(Coord fromxy, Coord toxy)
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+
+    auto itFrom = adjasency_.find(fromxy);
+    auto itTo = adjasency_.find(toxy);
+
+    if ( itFrom == adjasency_.end() or itTo == adjasency_.end()) {
+        return {{NO_COORD, NO_WAY, NO_DISTANCE}};
+    }
+
+    if (fromxy == toxy) {
+        return { {fromxy, NO_WAY, 0} };
+    }
+
+
+
+
+
+    std::unordered_map<Coord, Distance, CoordHash> dist_to_coord;
+
+    std::unordered_map<Coord, Coord, CoordHash> to_vertex_from_vertex;
+
+    std::unordered_map<Coord, WayID, CoordHash> way_from_vertex;
+
+    for (auto const& pair : adjasency_) {
+
+
+        dist_to_coord[pair.first] = std::numeric_limits<Distance>::max();
+
+        to_vertex_from_vertex[pair.first] = NO_COORD;
+
+        way_from_vertex[pair.first] = NO_WAY;
+
+
+
+    }
+
+    dist_to_coord[fromxy] = 0;
+
+
+    using PQpair = std::pair<Distance, Coord>;
+    std::priority_queue<PQpair, std::vector<PQpair>, std::greater<PQpair>> pq;
+
+    pq.push({0, fromxy});
+
+    while (!pq.empty()) {
+
+        auto top = pq.top();
+
+        auto d = top.first;
+
+        auto u = top.second;
+
+        pq.pop();
+
+        //not latest distance
+        if (d != dist_to_coord[u] ) {
+
+            continue;
+        }
+
+        //found way
+        if (u == toxy) {
+
+            break;
+        }
+
+        for (auto const& edge : adjasency_[u]) {
+
+            Coord v = edge.vertex;
+            WayID w = edge.way;
+
+            Distance u_to_v = way_distance(w);
+
+            //relax
+            if (dist_to_coord[v] > dist_to_coord[u] + u_to_v) {
+
+                dist_to_coord[v] = dist_to_coord[u] + u_to_v;
+                to_vertex_from_vertex[v] = u;
+                way_from_vertex[v] = w;
+
+                pq.push({dist_to_coord[v], v});
+            }
+        }
+
+
+
+
+
+
+    }
+    // no way
+    if (to_vertex_from_vertex[toxy] == NO_COORD){
+
+        return {};
+    }
+
+    // form route backwards
+    std::vector<std::tuple<Coord, WayID, Distance>> route;
+
+    Coord current_xy = toxy;
+
+
+    route.emplace_back(current_xy, NO_WAY, dist_to_coord[current_xy]);
+
+
+    while (current_xy != fromxy) {
+
+        Coord next_xy = to_vertex_from_vertex[current_xy];
+        WayID w = way_from_vertex[current_xy];
+        Distance d = dist_to_coord[next_xy];
+
+        route.emplace_back(next_xy, w, d);
+
+        current_xy = next_xy;
+    }
+
+
+    std::reverse(route.begin(), route.end());
+
+
+    std::get<2>(route.front()) = 0;
+
+    return route;
 }
 
 Distance Datastructures::trim_ways()

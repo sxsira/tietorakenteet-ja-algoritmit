@@ -223,16 +223,19 @@ public:
     // correct pairs are searched from areas_ using find() once in main function and 1 + sum of subareas found on each recusion level.
     std::vector<AreaID> all_subareas_in_area(AreaID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n), where n is total number of places
+    // Short rationale for estimate: std::nth_element is O(n) and std::sort is only applie to
+    // Vector of lenght 3.
     std::vector<PlaceID> places_closest_to(Coord xy, PlaceType type);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(1), worst case O(n)
+    // Short rationale for estimate: std::unordered_map::erase is this
+    // According to cppreference
     bool remove_place(PlaceID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n1 + n2) where n1 and n2 are lengths of path1 and path2
+    // Short rationale for estimate: paths are contructed recursively and comparing them is linear
+    // base on their lenths.
     AreaID common_area_of_subareas(AreaID id1, AreaID id2);
 
     // Estimate of performance: θ(n), where n is size of the ocntainer.
@@ -246,8 +249,9 @@ public:
     // Vector size is set to places_ size before iteration to avoid memory reallocation.
     std::vector<WayID> all_ways();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(1), worst case O(n1 + n2), where n1 and n2 are sizes
+    // Of 2 containers we need element access of.
+    // Short rationale for estimate: Elements are inserted to two different std::unordered_map:s.
     bool add_way(WayID id, std::vector<Coord> coords);
 
     // Estimate of performance: average case O(1), worst case O(n), where n is size of the container.
@@ -255,30 +259,35 @@ public:
     // linear on the size of container in worst case.
     std::vector<Coord> get_way_coords(WayID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: Average O(1+n_w), worst case O(n+ n_w) where n_w is number of roads from xy
+    // and n is size of std::unordered_map adjasency_.
+    // Short rationale for estimate: std::unorded_map::find is linear on average.
     std::vector<std::pair<WayID, Coord>> ways_from(Coord xy);
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(V+E), where V is number of vertices and E is number of edges.
+    //                          worst case searching from adjsency_ takes O(N) for each search
+    // Short rationale for estimate: BFS checks each vertex and each edge at most one time.
     std::vector<std::tuple<Coord, WayID, Distance>> route_any(Coord fromxy, Coord toxy);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n1 + n2), where n1 and n2 are lengths of adjasency lists from endpoints.
+    // Short rationale for estimate: Remove whole vertex or only way. All operatins are linear to length the lists.
     bool remove_way(WayID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(V+E), where V is number of vertices, E is number of edges.
+    //                          worst case searching from adjsency_ takes O(N) for each search.
+    // Short rationale for estimate: BFS checks each vertex and each edge at most one time.
     std::vector<std::tuple<Coord, WayID, Distance>> route_least_crossroads(Coord fromxy, Coord toxy);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average case O(V+E)
+    //                          worst case searching from adjsency_ takes O(N) for each search
+    // Short rationale for estimate: DFS checks each vertex and each edge at most one time.
     std::vector<std::tuple<Coord, WayID>> route_with_cycle(Coord fromxy);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O((V + E) log V) where V is number of vertices and E is number of edges
+    // Short rationale for estimate: for each vertex and each edge priority queue push and pop operations
+    // are performed at most one time and they are O(log(V)).
     std::vector<std::tuple<Coord, WayID, Distance>> route_shortest_distance(Coord fromxy, Coord toxy);
 
     // The operation below is a bonus operation (a little more challenging and probably requires googling for an algorithm)
