@@ -10,6 +10,8 @@
 
 #include <stack>
 
+#include <unordered_set>
+
 // TESTING
 
 
@@ -908,8 +910,132 @@ std::vector<std::tuple<Coord, WayID, Distance> > Datastructures::route_shortest_
 
 Distance Datastructures::trim_ways()
 {
-    // Replace the line below with your implementation
-    throw NotImplemented();
+    struct Edge {
+        WayID wayID;
+        Coord u;
+        Coord v;
+        Distance d;
+    };
+
+    std::vector<Edge> edges;
+    edges.reserve(ways_.size());
+
+    for (auto const& pair : ways_) {
+
+        WayID wayID = pair.first;
+
+        auto coords = pair.second;
+
+        Coord u = coords.front();
+
+        Coord v = coords.back();
+
+        Distance wayLength = way_distance(pair.first);
+
+        edges.push_back({wayID, u, v, wayLength});
+    }
+
+    std::sort(edges.begin(), edges.end(), [](auto const& a, auto const& b){return a.d < b.d; });
+
+    std::unordered_map<Coord, int, CoordHash> index;
+
+    int next = 0;
+
+    for (auto const& edge : edges) {
+        if (!index.count(edge.u)) {
+
+            index[edge.u] = next;
+            next += 1;
+        }
+        if (!index.count(edge.v)) {
+
+            index[edge.v] = next;
+            next += 1;
+        }
+    }
+
+    std::vector<int> parent(next);
+    std::vector<int> rank(next, 0);
+
+    for (int i = 0; i < next; i++) {
+        parent[i] = i;
+    }
+
+    auto unite = [&](int a, int b) {
+        a = find_root(a, parent);
+        b = find_root(b, parent);
+
+        if (a == b) {
+            return false;
+        }
+
+        if (rank[a] < rank[b]) {
+            std::swap(a, b);
+        }
+
+        parent[b] = a;
+        if (rank[a] == rank[b]) {
+            rank[a]++;
+        }
+        return true;
+
+    };
+
+    std::unordered_set<WayID> keep;
+
+    Distance total_length = 0;
+
+    for (std::size_t i = 0; i < edges.size(); ++i ) {
+
+        Coord u = edges[i].u;
+        Coord v = edges[i].v;
+
+        int iu = index[u];
+        int iv = index[v];
+
+        if (find_root(iu, parent) != find_root(iv, parent)) {
+
+            unite(iu, iv);
+            keep.insert(edges[i].wayID);
+            total_length += edges[i].d;
+        }
+
+    }
+
+    std::vector<WayID> to_remove;
+
+    for (auto it = ways_.begin(); it != ways_.end(); ++it) {
+        WayID wayId = it->first;
+
+        if (keep.count(wayId) == 0) {
+            to_remove.push_back(wayId);
+        }
+    }
+
+    for (std::size_t i = 0; i < to_remove.size(); ++i) {
+        remove_way(to_remove[i]);
+    }
+
+    return total_length;
+
+
+
+
+
+
+
+
+
+}
+
+
+
+int Datastructures::find_root(int x, std::vector<int> parent)
+{
+    if (parent[x] == x) {
+        return x;
+    }
+    return find_root(parent[x], parent);
 }
 
 Distance Datastructures::euclidean_distance_from_origin(const Coord &xy)

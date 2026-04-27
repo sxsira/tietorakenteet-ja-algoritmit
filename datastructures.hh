@@ -356,6 +356,8 @@ private:
     // way distance between endpoints
     Distance way_distance(WayID way);
 
+    int find_root(int x, std::vector<int> parent);
+
     // compare coords return true if a is "smaller" than b
     bool smaller_coord(const Coord& a, const Coord& b, const Coord& comparePoint = {0, 0});
 
